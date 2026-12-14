@@ -30,7 +30,7 @@ from .patch import (
 )
 from .report_builder import ReportBuilder
 from .report_server import ReportServer
-from .util import frame_stack_has_func, safe_print, same_line_print
+from .util import atomic_write, frame_stack_has_func, safe_print, same_line_print
 from .vizevent import VizEvent
 from .vizplugin import VizPluginBase, VizPluginManager
 
@@ -546,7 +546,7 @@ class VizTracer(Tracer):
         ):
             # dump() only writes the trace event array, wrap it with the
             # report header and footer here
-            with open(output_file, "wb") as f:
+            with atomic_write(output_file) as tmp_file, open(tmp_file, "wb") as f:
                 f.write(b'{"traceEvents":[')
                 result = self.dump(f, self._get_pid(), self._get_process_name())
                 metadata = {"overflow": result["overflow"]}
